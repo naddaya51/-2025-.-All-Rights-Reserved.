@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐓 ร้านไก่ชนครบวงจร - เว็บไซต์หลัก</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* --- Custom Styles to override/enhance Bootstrap and handle SPA functions --- */
+        body {
+            /* START: RAINBOW BACKGROUND STYLES */
+            background: linear-gradient(135deg, #ff0000, #ff8000, #ffff00, #00ff00, #0000ff, #8000ff, #ff00ff);
+            background-size: 400% 400%; 
+            animation: rainbow-bg 15s ease infinite; 
+            color: #333; 
+            /* END: RAINBOW BACKGROUND STYLES */
+
+            font-family: 'Tahoma', 'Arial', sans-serif;
+            padding-top: 75px; 
+        }
+        @keyframes rainbow-bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .navbar, .card {
+            background-color: rgba(255, 255, 255, 0.95) !important; 
+        }
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .logo-box {
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border: 2px solid #dc3545; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 50%;
+        }
+        .logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .shop-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #dc3545; 
+        }
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .category-heading {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-top: 20px;
+            padding-bottom: 5px;
+            border-bottom: 3px solid #ffc107; 
+            color: #fd7e14; 
+        }
+        /* NEW Style for Product Card */
+        .product-card {
+            height: 100%;
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        .product-img-box {
+            width: 100%;
+            height: 150px; /* Fixed height for image area */
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f8f9fa;
+        }
+        .product-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .price {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #198754; 
+            margin-top: 5px;
+        }
+        /* Style for cart quantity input */
+        #cart input[type="number"] {
+            width: 45px !important; 
+            text-align: center;
+            padding: 3px;
+            margin: 0;
+            height: auto;
+        }
+        /* Hide all pages initially except home */
+        .page-content {
+            min-height: 500px;
+            display: none; 
+        }
+        #homePage {
+            display: block; 
+        }
+        /* Print Styles */
+        @media print{
+            body *{visibility:hidden;}
+            #printable, #printable * { visibility: visible; }
+            #printable { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; }
+            
+            /* Remove absolute positioning for bankSlip to follow printable */
+            /* Ensure bank slip starts on a new page or just continues */
+            #bankSlip { 
+                margin-top: 20px; 
+            }
+            #bankSlip * { visibility: visible; }
+            #bankSlipInputContainer { display: none !important; } /* Hide file input when printing */
+            
+            .page-content, .navbar, footer { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top py-2">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="#" onclick="showPage('homePage'); return false;">
+            <div class="logo-box me-2" id="logoBox">
+                <span style="font-size: 20px;">🐔</span>
+            </div>
+            <span class="shop-title" id="shopTitle">ร้านไก่ชนครบวงจร</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" data-page="homePage" href="#" onclick="showPage('homePage'); return false;"><i class="fas fa-home me-1"></i>หน้าแรก</a>
+                </li>
+                <li class="nav-item">
+                                   
+                    <a class="nav-link" data-page="aboutPage" href="#" onclick="showPage('aboutPage'); return false;"><i class="fas fa-info-circle me-1"></i>เกี่ยวกับเรา</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-page="contactPage" href="#" onclick="showPage('contactPage'); return false;"><i class="fas fa-phone me-1"></i>ติดต่อเรา</a>
+                </li>
+            </ul>
+            </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+
+    <section class="page-content" id="homePage">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card p-4 mb-3">
+                    <h5 class="mb-3 text-primary"><i class="fas fa-filter me-2"></i>ตัวกรองสินค้า</h5>
+                    <div class="row g-2">
+                        <div class="col-md-7">
+                            <input type="text" id="searchInput" class="form-control" placeholder="ค้นหาสินค้า (ชื่อ, คำอธิบาย)" oninput="renderProducts()">
+                        </div>
+                        <div class="col-md-5">
+                            <select id="categoryFilter" class="form-select" onchange="renderProducts()">
+                                </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-4">
+                    <h3 class="border-bottom pb-2 mb-3">🐓 รายการสินค้า</h3>
+                    <div class="row g-4" id="productList">
+                        </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card p-4" id="cart">
+                    <h4 class="text-danger border-bottom pb-2 mb-3"><i class="fas fa-shopping-cart me-2"></i>ตะกร้าสินค้า</h4>
+                    <div id="cartItems">
+                        </div>
+                    <div class="text-end my-3 pt-2 border-top">
+                        <strong>รวมทั้งหมด: <span id="cartTotal" class="text-success fs-4">฿0.00</span></strong>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="customerNameInput" class="form-label fw-bold">ชื่อลูกค้า/ผู้รับ:</label>
+                        <input type="text" id="customerNameInput" class="form-control" placeholder="กรอกชื่อลูกค้า/ผู้รับ" onchange="localStorage.setItem('customerName', this.value);">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="paymentMethod" class="form-label fw-bold">วิธีการชำระเงิน:</label>
+                        <select id="paymentMethod" class="form-select">
+                            <option value="transfer">โอนบัญชีธนาคาร</option>
+                            <option value="cod">เก็บเงินปลายทาง (COD)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="bankInfo" class="alert alert-info py-2" style="font-size: 0.9rem; display: none;">
+                        <p class="mb-0"><strong>ธนาคาร:</strong> กรุงเทพ | *บัญชี:* **1944-5-100-5379**(นาย สุรัตนฺ)</p>
+                        <p class="mb-0 text-danger">(ยอดโอนจะแจ้งในใบเสร็จ)</p>
+                    </div>
+                    
+                    <div id="bankSlipInputContainer" class="mb-3" style="display: none;">
+                        <label for="bankSlipInput" class="form-label fw-bold"><i class="fas fa-camera me-1"></i>แนบรูปสลิป (เฉพาะโอนเงิน):</label>
+                        <input type="file" id="bankSlipInput" class="form-control" accept="image/*">
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-primary" id="printBtn" style="flex-grow: 1;"><i class="fas fa-print me-1"></i>พิมพ์ใบเสร็จ</button>
+                        <button class="btn btn-danger" id="clearCartBtn" style="flex-grow: 1;"><i class="fas fa-trash-alt me-1"></i>ล้างตะกร้า</button>
+                    </div>
+                </div>
+
+                </div>
+        </div>
+    </section>
+    
+    <section class="page-content" id="productCodePage">
+        <div class="card p-4">
+            <h3 class="text-info border-bottom pb-2 mb-3"><i class="fas fa-code me-2"></i>โค้ด HTML รายการสินค้า</h3>
+            <p class="text-muted">โค้ดด้านล่างนี้คือโค้ด HTML ที่ใช้แสดงรายการสินค้าในหน้าแรก (ไม่รวมปุ่ม Admin/Cart)</p>
+            <div class="mb-3 d-flex gap-2">
+                <button class="btn btn-sm btn-info" onclick="copyProductCode('productCodeDisplay')"><i class="fas fa-copy me-1"></i>คัดลอกโค้ด</button>
+                <button class="btn btn-sm btn-warning" onclick="renderProductCode()"><i class="fas fa-sync me-1"></i>อัพเดทโค้ด</button>
+            </div>
+            <pre><code id="productCodeDisplay" class="p-3 bg-light border rounded" style="white-space: pre-wrap; word-wrap: break-word; font-size: 0.8rem;"></code></pre>
+        </div>
+    </section>
+    <section class="page-content" id="aboutPage">
+        <div class="card p-4">
+            <h3 class="text-primary border-bottom pb-2 mb-3"><i class="fas fa-info-circle me-2"></i>เกี่ยวกับเรา</h3>
+            <div class="text-center mb-4">
+                <img 
+                    src="Gemini_Generated_Image_kc6hbjkc6hbjkc6h.png" 
+                    alt="ภาพ CEO นาย สุรัตน์ กูมุดา" 
+                    class="img-fluid rounded-circle" 
+                    style="max-width: 150px; height: auto; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                <p class="mt-2 fw-bold text-dark">**ร้านไก่ชนบ้าน นาย สุรัตน์ กูมุดา** (CEO)</p>
+            </div>
+            <p class="text-muted"><i class="fas fa-map-marker-alt me-2"></i><strong>ที่อยู่ร้าน:</strong> 70/4 หมู่ 5 ซ 9 ต สาคู อ ถลาง จังหวัดภูเก็ต 83110</p>
+            <p>เราคัดสรรสินค้าจากผู้ผลิตชั้นนำ และมีทีมงานที่มีความเชี่ยวชาญพร้อมให้คำปรึกษาแก่ลูกค้าทุกท่าน มั่นใจได้ว่าสินค้าทุกชิ้นที่ท่านได้รับจากเราคือสิ่งที่ดีที่สุดสำหรับไก่ชนของท่าน</p>    
+        </div>
+    </section>
+    <section class="page-content" id="contactPage">
+        <div class="card p-4">
+            <h3 class="text-success border-bottom pb-2 mb-3"><i class="fas fa-handshake me-2"></i>ติดต่อเรา</h3>
+            <p class="lead">ท่านสามารถติดต่อสอบถามข้อมูลเพิ่มเติมหรือสั่งซื้อสินค้าได้ตามช่องทางด้านล่างนี้:</p>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><i class="fas fa-phone me-3 text-success"></i>**โทรศัพท์:** 0961085109 (คุณยิบรีน)</li>
+                <li class="list-group-item"><i class="fab fa-line me-3 text-success"></i>**LINE ID:** suratkumuda</li>
+                <li class="list-group-item"><i class="fab fa-facebook me-3 text-primary"></i>**Facebook:** ร้านไก่ชนบ้าน</li>
+                <li class="list-group-item"><i class="fas fa-envelope me-3 text-danger"></i>**อีเมล:** cat74566@gmail.com</li>
+            </ul>
+        </div>
+    </section>
+    
+    <div id="printable" class="print-area" style="display:none;">
+        <div class="p-4 border border-dark" style="max-width:700px;margin:auto;background:#fff; font-family: Tahoma;">
+            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-dark pb-2">
+                <div id="printLogo" style="width:50px;height:50px; margin-right: 15px; flex-shrink: 0;"></div>
+                <div class="text-end flex-grow-1">
+                    <h2 id="printShopName" class="mb-0">ร้านไก่ชนครบวงจร</h2>
+                    <p class="mb-0"><small>วันที่: <span id="printDate"></span> | เลขที่: <span id="printSlipNo"></span></small></p>
+                </div>
+            </div>
+
+            <h3 class="text-center my-3">ใบเสร็จรับเงิน/ใบแจ้งยอด</h3>
+
+            <div class="mb-3 fs-5 border-bottom border-secondary pb-1">
+                <strong>ลูกค้า: <span id="printCustomerName"></span></strong>
+            </div>
+            
+            <table class="table table-bordered mb-4">
+                <thead>
+                    <tr class="bg-light">
+                        <th class="p-2 text-start">รายการ</th>
+                        <th class="p-2 text-center" style="width: 80px;">จำนวน</th>
+                        <th class="p-2 text-end" style="width: 120px;">รวม (บาท)</th>
+                    </tr>
+                </thead>
+                <tbody id="printRows"></tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2" class="text-end fw-bold p-2 border-0 border-top border-dark">รวมเป็นเงินทั้งสิ้น:</td>
+                        <td id="printTotal" class="p-2 fw-bold text-end border border-dark"></td>
+                    </tr>
+                </tfoot>
+            </table>
+            
+            <div class="border border-dark p-3 mb-4">
+                <strong>วิธีการชำระเงิน:</strong> <span id="printPaymentMethod"></span>
+                <div id="printTransferDetails" class="mt-2" style="display:none;">
+                    <p class="mb-0">**โอนเข้าบัญชี:** กรุงเทพ | *เลขที่:* **1944-5-100-5379** (นาย สุรัตนฺ)</p>
+                    <p class="mb-0 text-danger">กรุณาโอนเงินตามยอดที่ระบุ</p>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-5 text-center small">
+                <div style="width: 45%;">
+                    <p class="mb-5 border-bottom border-dark pb-1">&nbsp;</p>
+                    <p class="fw-bold mb-0">( ลายเซ็นผู้ซื้อ )</p>
+                    <p class="mb-0">( ผู้ซื้อ / ผู้รับ )</p>
+                </div>
+                <div style="width: 45%;">
+                    <p class="mb-5 border-bottom border-dark pb-1">&nbsp;</p>
+                    <p class="fw-bold mb-0">( ลายเซ็นผู้จัดการ/ผู้ขาย )</p>
+                    <p class="mb-0">( นาย สุรัตน์ กูมุดา )</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="bankSlip" class="text-center my-4" style="display:none; page-break-before: always;">
+            <div class="slip-area p-3 border border-3 border-dashed border-dark bg-white" style="max-width:350px; margin: auto;">
+                <h4 class="text-danger border-bottom pb-2">สลิปโอนเงิน (สำหรับการชำระ)</h4>
+                <p class="fs-5 fw-bold mb-2">ธนาคาร: กรุงเทพ | บัญชี: **1944-5-100-5379**</p>
+                <div id="printSlipImageContainer" style="height:150px; margin:15px auto; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; justify-content: center; font-style: italic; color: #777; overflow: hidden;">
+                    [พื้นที่สำหรับรูปภาพสลิป]
+                </div>
+                <div class="bank-detail">
+                    <p class="mb-0 fs-4">**ยอดเงินรวมที่ต้องโอน:** <strong id="slipTotalAmountEl" class="text-success">฿0.00</strong></p>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+<footer class="bg-dark text-white-50 py-3 mt-4">
+    <div class="container text-center">
+        <small>&copy; 2025 ร้านไก่ชนครบวงจร. All Rights Reserved. | <a href="#" class="text-white-50">นโยบายความเป็นส่วนตัว</a></small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+<script>
+    // --- Global State and DOM Elements ---
+    const logoBox = document.getElementById('logoBox');
+    const shopTitle = document.getElementById('shopTitle');
+    const productList = document.getElementById('productList');
+    const printBtn = document.getElementById('printBtn');
+    const customerNameInput = document.getElementById('customerNameInput');
+    const paymentMethodSelect = document.getElementById('paymentMethod');
+    const bankInfo = document.getElementById('bankInfo');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const printLogoEl = document.getElementById('printLogo');
+    const productCodeDisplay = document.getElementById('productCodeDisplay'); 
+    
+    // Filter/Search DOM Elements
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+
+    // DOM Elements for Bank Slip
+    const bankSlipInputContainer = document.getElementById('bankSlipInputContainer');
+    const bankSlipInput = document.getElementById('bankSlipInput');
+    const printSlipImageContainer = document.getElementById('printSlipImageContainer');
+
+
+    // Load state from localStorage
+    let shop = localStorage.getItem('shopName') || 'ร้านไก่ชนครบวงจร';
+    let logo = localStorage.getItem('logo') || '';
+    let products = JSON.parse(localStorage.getItem('products')) || [
+        // เพิ่มสินค้าเริ่มต้นเพื่อให้มีข้อมูลและรูปภาพ (Base64 placeholder)
+        { id: 'p1', name: 'ไก่ชนสายพันธุ์ดี (ซุ้มเพชร)', price: 1500, description: 'อายุ 8 เดือน พร้อมเข้าสังเวียน', category: 'ไก่ชน', image: '' },
+        { id: 'p2', name: 'อาหารไก่ชน สูตรบำรุง', price: 150, description: 'โปรตีนสูง บำรุงกล้ามเนื้อ', category: 'อาหาร', image: '' },
+        { id: 'p3', name: 'ชุดปลอกขาไก่หนังแท้', price: 99, description: 'ป้องกันบาดแผลระหว่างฝึกซ้อม', category: 'อุปกรณ์', image: '' },
+        { id: 'p4', name: 'ยาลดไข้ไก่ชน (สูตรเฉพาะ)', price: 120, description: 'สำหรับรักษาอาการป่วยเบื้องต้น', category: 'ยา', image: '' },
+        { id: 'p5', name: 'ไก่รุ่นกระทง 4 เดือน', price: 850, description: 'ไก่รุ่นกำลังโต เน้นโครงสร้าง', category: 'ไก่ชน', image: '' }
+    ];
+    let cart = JSON.parse(localStorage.getItem('cart')) || {};
+    let customerName = localStorage.getItem('customerName') || '';
+    let bankSlipImageBase64 = localStorage.getItem('bankSlipImage') || ''; // Store the Base64 of the uploaded slip
+
+    // --- Helper Functions ---
+    function numberWithCommas(x) {
+        return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    
+    function getCategories() {
+        const productCategories = products.map(p => p.category).filter(c => c && c.trim() !== '');
+        const defaultCategories = ['ไก่ชน', 'อาหาร', 'อุปกรณ์', 'ยา', 'อื่นๆ']; 
+        const allCategories = [...new Set([...productCategories, ...defaultCategories])];
+        return allCategories.sort();
+    }
+    
+    // Function to render filter categories
+    function renderCategoryFilters() {
+        const categories = getCategories();
+        categoryFilter.innerHTML = '<option value="">- ทุกหมวดหมู่ -</option>';
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            categoryFilter.appendChild(option);
+        });
+    }
+
+    // --- Core Functions: Page Switching ---
+    window.showPage = function(pageId) {
+        document.querySelectorAll('.page-content').forEach(page => {
+            page.style.display = 'none';
+        });
+        document.getElementById(pageId).style.display = 'block';
+        
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('data-page') === pageId) {
+                link.classList.add('active');
+            }
+        });
+
+        const navbarCollapse = document.getElementById('navbarNav');
+        if (navbarCollapse.classList.contains('show')) {
+            new bootstrap.Collapse(navbarCollapse).hide();
+        }
+
+        if (pageId === 'homePage') {
+            renderProducts();
+        } else if (pageId === 'productCodePage') {
+            renderProductCode();
+        }
+    }
+
+    // --- Product Data Management (Simplified as admin is removed) ---
+    function saveProductsToLocalStorage() { 
+        localStorage.setItem('products', JSON.stringify(products)); 
+        renderProducts(); 
+        // No need to call renderCategories/renderCategoryFilters/renderProductCode here, only when init/filtering
+    }
+
+    // Note: The original editProduct/deleteProduct functions are removed as the admin UI is gone.
+
+    // --- Cart Management ---
+
+    function saveCartToLocalStorage() { 
+        localStorage.setItem('cart', JSON.stringify(cart)); 
+        renderCart(); 
+    }
+    
+    function getCartTotal() { 
+        let total = 0; 
+        for (const id in cart) { 
+            const product = products.find(p => p.id === id);
+            if(product) { 
+                total += cart[id].quantity * product.price; 
+            } else {
+                delete cart[id];
+            }
+        } 
+        return total; 
+    }
+    
+    window.addToCart = function(id) { 
+        const product = products.find(p => p.id === id);
+        if (!product) return;
+        if (cart[id]) { 
+            cart[id].quantity += 1; 
+        } else { 
+            cart[id] = { quantity: 1, id: product.id }; 
+        } 
+        saveCartToLocalStorage();
+    }
+
+    window.updateCartQuantity = function(id, change, newValue = null) { 
+        if (cart[id]) {
+            let newQty = (newValue !== null) ? (parseInt(newValue) || 1) : cart[id].quantity + change;
+            if (newQty <= 0) { 
+                delete cart[id]; 
+            } else { 
+                cart[id].quantity = newQty; 
+            }
+            saveCartToLocalStorage();
+        }
+    }
+    
+    document.getElementById('clearCartBtn').onclick = () => { 
+        if(confirm('คุณต้องการล้างตะกร้าสินค้าทั้งหมดใช่หรือไม่?')){ 
+            cart = {}; 
+            localStorage.removeItem('cart'); 
+            // Also clear the stored bank slip image
+            bankSlipImageBase64 = '';
+            bankSlipInput.value = '';
+            localStorage.removeItem('bankSlipImage');
+            renderCart(); 
+        } 
+    }
+
+    // --- Print & Payment Management (Updated logic for Bank Slip) ---
+
+    paymentMethodSelect.onchange = function() {
+        if (this.value === 'transfer') {
+            bankInfo.style.display = 'block';
+            bankSlipInputContainer.style.display = 'block'; // Show slip input
+        } else {
+            bankInfo.style.display = 'none';
+            bankSlipInputContainer.style.display = 'none'; // Hide slip input
+        }
+    }
+
+    bankSlipInput.onchange = function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                bankSlipImageBase64 = e.target.result;
+                localStorage.setItem('bankSlipImage', bankSlipImageBase64);
+                alert('แนบรูปสลิปสำเร็จ');
+            };
+            reader.readAsDataURL(file);
+        } else {
+            bankSlipImageBase64 = '';
+            localStorage.removeItem('bankSlipImage');
+        }
+    }
+
+
+    printBtn.onclick = () => {
+        const currentTotal = getCartTotal();
+        const paymentMethod = paymentMethodSelect.value;
+        const customer = customerNameInput.value.trim() || 'ลูกค้าทั่วไป';
+
+        if (Object.keys(cart).length === 0) {
+            alert('กรุณาเพิ่มสินค้าในตะกร้าก่อนพิมพ์ใบเสร็จ');
+            return;
+        }
+
+        const date = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        document.getElementById('printDate').textContent = date;
+        document.getElementById('printSlipNo').textContent = 'SLP-' + Math.floor(Math.random() * 90000 + 10000); 
+        document.getElementById('printTotal').textContent = '฿' + numberWithCommas(currentTotal);
+        document.getElementById('printCustomerName').textContent = customer;
+        
+        // --- Bank Slip Logic ---
+        const bankSlipEl = document.getElementById('bankSlip');
+
+        if (paymentMethod === 'transfer') {
+            document.getElementById('printPaymentMethod').textContent = 'โอนบัญชีธนาคาร';
+            document.getElementById('printTransferDetails').style.display = 'block';
+            document.getElementById('slipTotalAmountEl').textContent = '฿' + numberWithCommas(currentTotal);
+            bankSlipEl.style.display = 'block'; // Show bank slip
+
+            // Set the slip image or placeholder
+            if (bankSlipImageBase64) {
+                printSlipImageContainer.innerHTML = `<img src="${bankSlipImageBase64}" alt="Bank Slip" style="width: 100%; height: 100%; object-fit: contain;">`;
+            } else {
+                printSlipImageContainer.innerHTML = `[ยังไม่มีรูปสลิปแนบมา]`;
+            }
+
+        } else {
+            document.getElementById('printPaymentMethod').textContent = 'เก็บเงินปลายทาง (COD)';
+            document.getElementById('printTransferDetails').style.display = 'none';
+            bankSlipEl.style.display = 'none'; // Hide bank slip
+        }
+        // --- End Bank Slip Logic ---
+
+        document.getElementById('printRows').innerHTML = generatePrintRows();
+
+        document.getElementById('printable').style.display = 'block';
+        setTimeout(() => {
+            window.print();
+        }, 50);
+        
+        setTimeout(() => {
+            document.getElementById('printable').style.display = 'none';
+        }, 200);
+    }
+
+    // --- Rendering Functions ---
+    // Note: renderCategories is no longer strictly needed as the admin form is removed, but keeping getCategories()
+    
+    // Function to generate Product Card HTML (no admin buttons)
+    function generateProductHtml(products) {
+        let html = '';
+        
+        // 1. Filtering Logic
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const filterCategory = categoryFilter.value.trim();
+
+        const filteredProducts = products.filter(product => {
+            const matchesSearch = !searchTerm || 
+                                (product.name && product.name.toLowerCase().includes(searchTerm)) ||
+                                (product.description && product.description.toLowerCase().includes(searchTerm));
+            
+            const matchesCategory = !filterCategory || product.category === filterCategory;
+
+            return matchesSearch && matchesCategory;
+        });
+        
+        if (filteredProducts.length === 0) {
+            return '<p class="text-muted text-center col-12 py-5"><i class="fas fa-search-minus me-2"></i>ไม่พบสินค้าที่ตรงกับเงื่อนไขการค้นหา</p>';
+        }
+
+        // 2. Rendering Logic (using Grid Cards)
+        filteredProducts.forEach(product => {
+            const productImageSrc = product.image ? product.image : ''; 
+            const productImage = product.image ? 
+                `<img src="${productImageSrc}" alt="${product.name}" class="img-fluid">` : 
+                '<div class="d-flex align-items-center justify-content-center h-100"><i class="fas fa-image fa-3x text-secondary"></i></div>';
+            
+            // Grid Column Wrapper
+            html += `<div class="col-12 col-sm-6 col-md-4">
+                <div class="card product-card h-100">
+                    <div class="product-img-box">
+                        ${productImage}
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title mb-1"><strong>${product.name}</strong></h5>
+                        <p class="card-text text-muted small flex-grow-1">${product.description || 'ไม่มีคำอธิบาย'}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <div class="price">฿${numberWithCommas(product.price)}</div>
+                            <button class="btn btn-sm btn-success" onclick="addToCart('${product.id}')"><i class="fas fa-cart-plus me-1"></i>สั่งซื้อ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        });
+        
+        return html;
+    }
+
+    // renderProducts now only calls the core rendering function
+    window.renderProducts = function() {
+        productList.innerHTML = generateProductHtml(products);
+    }
+    
+    // Function to render product list HTML code
+    window.renderProductCode = function() {
+        let codeHtml = '';
+        
+        const allCategories = getCategories();
+        const productsForCode = products;
+        
+        // Manual rendering for clean code output (no admin, no filtering applied)
+        allCategories.forEach(category => {
+            const categoryProducts = productsForCode.filter(p => p.category === category);
+            if (categoryProducts.length > 0) {
+                codeHtml += `<h4 class="category-heading"><i class="fas fa-feather-alt me-2"></i>${category}</h4>`;
+                
+                // Start a new row for the category
+                codeHtml += `<div class="row g-4 mb-4">`; 
+
+                categoryProducts.forEach(product => {
+                    const productImageSrc = product.image ? product.image : ''; 
+                    const productImage = product.image ? 
+                        `<img src="${productImageSrc}" alt="${product.name}" class="img-fluid">` : 
+                        '<div class="d-flex align-items-center justify-content-center h-100"><i class="fas fa-image fa-3x text-secondary"></i></div>';
+                    
+                    codeHtml += `<div class="col-12 col-sm-6 col-md-4">
+                        <div class="card product-card h-100">
+                            <div class="product-img-box">
+                                ${productImage}
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title mb-1"><strong>${product.name}</strong></h5>
+                                <p class="card-text text-muted small flex-grow-1">${product.description || 'ไม่มีคำอธิบาย'}</p>
+                                <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                                    <div class="price">฿${numberWithCommas(product.price)}</div>
+                                    <button class="btn btn-sm btn-success" onclick="addToCart('${product.id}')"><i class="fas fa-cart-plus me-1"></i>สั่งซื้อ</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                codeHtml += `</div>`; // End row for the category
+            }
+        });
+        
+        productCodeDisplay.textContent = codeHtml || '';
+    }
+
+    // Function to copy code (Unchanged logic)
+    window.copyProductCode = function(elementId) {
+        const codeToCopy = document.getElementById(elementId).textContent;
+        navigator.clipboard.writeText(codeToCopy).then(() => {
+            alert('คัดลอกโค้ดสำเร็จ!');
+        }, (err) => {
+            alert('ไม่สามารถคัดลอกโค้ดได้: ' + err);
+        });
+    }
+
+    function renderCart() {
+        const cartItemsEl = document.getElementById('cartItems');
+        let html = '';
+        let total = 0;
+
+        total = getCartTotal(); 
+
+        for (const id in cart) {
+            const item = cart[id];
+            const product = products.find(p => p.id === id);
+            if (!product) continue;
+            
+            const itemTotal = item.quantity * product.price; 
+            
+            html += `<div class="product-item align-items-center">
+                    <div class="flex-grow-1">
+                        <strong class="text-dark">${product.name}</strong> 
+                        <span class="text-muted small">(฿${numberWithCommas(product.price)}/ชิ้น)</span>
+                        <div class="price mb-0" style="font-size:1rem;">รวม: ฿${numberWithCommas(itemTotal)}</div>
+                    </div>
+                    <div class="input-group input-group-sm" style="width: 120px;">
+                        <button class="btn btn-outline-danger" type="button" onclick="updateCartQuantity('${id}', -1)"><i class="fas fa-minus"></i></button>
+                        <input type="number" class="form-control text-center" value="${item.quantity}" min="1" onchange="updateCartQuantity('${id}', 0, this.value)">
+                        <button class="btn btn-outline-success" type="button" onclick="updateCartQuantity('${id}', 1)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>`;
+        }
+        cartItemsEl.innerHTML = html || '<p class="text-muted">ไม่มีสินค้าในตะกร้า</p>';
+        document.getElementById('cartTotal').textContent = '฿' + numberWithCommas(total);
+    }
+    
+    function generatePrintRows() {
+        let html = '';
+        for (const id in cart) {
+            const item = cart[id];
+            const product = products.find(p => p.id === id);
+            if (!product) continue;
+            
+            const total = product.price * item.quantity;
+            
+            html += `<tr><td class="p-2">${product.name}</td><td class="p-2 text-center">${item.quantity}</td><td class="p-2 text-end">${numberWithCommas(total)}</td></tr>`;
+        }
+        return html;
+    }
+    
+    // --- Initialization ---
+
+    function init() {
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage(link.getAttribute('data-page'));
+            });
+        });
+
+        document.getElementById('shopTitle').textContent = shop;
+        // Since admin controls are removed, shopNameInput is no longer used for saving
+        
+        if (logo) {
+            const imgTag = `<img src="${logo}" alt="Logo" class="img-fluid">`;
+            logoBox.innerHTML = imgTag;
+            printLogoEl.innerHTML = imgTag;
+        } else {
+            logoBox.innerHTML = `<span style="font-size: 20px;">🐔</span>`;
+            printLogoEl.innerHTML = `<span style="font-size: 20px;">🐔</span>`;
+        }
+        customerNameInput.value = customerName;
+        bankSlipImageBase64 = localStorage.getItem('bankSlipImage') || ''; // Load stored slip image
+
+        
+        // renderCategories(); // No longer needed
+        renderCategoryFilters(); // For Home Page Filter
+        renderProducts();
+        renderCart();
+        
+        showPage('homePage');
+        
+        paymentMethodSelect.dispatchEvent(new Event('change'));
+        
+        // Product form logic removed
+    }
+    
+    init();
+
+</script>
+</body>
+</html>
